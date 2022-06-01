@@ -1,0 +1,53 @@
+﻿
+// FrameAnimEditorDlg.h: 헤더 파일
+//
+
+#pragma once
+
+
+// CFrameAnimEditorDlg 대화 상자
+class CFrameAnimEditorDlg : public CDialogEx
+{
+// 생성입니다.
+public:
+	CFrameAnimEditorDlg(CWnd* pParent = nullptr);	// 표준 생성자입니다.
+
+// 대화 상자 데이터입니다.
+#ifdef AFX_DESIGN_TIME
+	enum { IDD = IDD_FRAMEANIMEDITOR_DIALOG };
+#endif
+
+	protected:
+	virtual void DoDataExchange(CDataExchange* pDX);	// DDX/DDV 지원입니다.
+
+
+// 구현입니다.
+protected:
+	enum { DAFULT_FRAME_RATE = 60 };
+
+	HICON m_hIcon;
+	CEdit m_frameRate;
+	CSpinButtonCtrl m_frameRateCtrl;
+	
+	int m_frameRateNumber = DAFULT_FRAME_RATE;
+	int m_imgWidth;
+	int m_imgHeight;
+
+	// 생성된 메시지 맵 함수
+	virtual BOOL OnInitDialog();
+	afx_msg void OnPaint();
+	afx_msg HCURSOR OnQueryDragIcon();
+	DECLARE_MESSAGE_MAP()
+public:
+	afx_msg void OnDeltaposFrameRateCtrl(NMHDR *pNMHDR, LRESULT *pResult);
+	afx_msg void OnBnClickedImgResize();
+	afx_msg void OnBnClickedImgCancel();
+protected:
+	CSliderCtrl m_frameSlider;
+	CEdit m_frame;
+public:
+	afx_msg void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
+	CStatic m_imgClip;
+protected:
+	CListBox m_tgaList;
+};
