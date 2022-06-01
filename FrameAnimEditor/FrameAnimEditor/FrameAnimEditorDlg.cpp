@@ -41,6 +41,11 @@ BEGIN_MESSAGE_MAP(CFrameAnimEditorDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_IMG_RESIZE, &CFrameAnimEditorDlg::OnBnClickedImgResize)
 	ON_BN_CLICKED(IDC_IMG_CANCEL, &CFrameAnimEditorDlg::OnBnClickedImgCancel)
 	ON_WM_HSCROLL()
+	ON_BN_CLICKED(IDC_LIST_ADD, &CFrameAnimEditorDlg::OnBnClickedListAdd)
+	ON_BN_CLICKED(IDC_LIST_REMOVE, &CFrameAnimEditorDlg::OnBnClickedListRemove)
+	ON_BN_CLICKED(IDC_BUTTON6, &CFrameAnimEditorDlg::OnBnClickedButton6)
+	ON_BN_CLICKED(IDC_BUTTON5, &CFrameAnimEditorDlg::OnBnClickedButton5)
+	ON_BN_CLICKED(IDC_BUTTON4, &CFrameAnimEditorDlg::OnBnClickedButton4)
 END_MESSAGE_MAP()
 
 
@@ -180,4 +185,50 @@ void CFrameAnimEditorDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScroll
 	}
 
 	CDialogEx::OnHScroll(nSBCode, nPos, pScrollBar);
+}
+
+
+void CFrameAnimEditorDlg::OnBnClickedListAdd()
+{
+	static TCHAR BASED_CODE szFilter[] = _T("TGA 파일|*.tga|모든파일(*.*)|*.*||");
+
+	CFileDialog dlg(TRUE, _T("*.tga"), _T("TGA Image"), OFN_HIDEREADONLY, szFilter);
+
+	if (IDOK != dlg.DoModal())
+	{
+		return;
+	}
+	
+	CString pathName = dlg.GetPathName();
+	wchar_t* filePath = pathName.GetBuffer();
+
+	m_tgaList.AddString(filePath);
+}
+
+
+void CFrameAnimEditorDlg::OnBnClickedListRemove()
+{
+	int index = m_tgaList.GetCurSel();
+	m_tgaList.DeleteString(index);
+}
+
+
+void CFrameAnimEditorDlg::OnBnClickedButton6()
+{
+	m_frameSlider.SetPos(m_frameSlider.GetPos() + 1);
+	SetDlgItemInt(IDC_FRAME, m_frameSlider.GetPos());
+}
+
+
+void CFrameAnimEditorDlg::OnBnClickedButton5()
+{
+	m_frameSlider.SetPos(m_frameSlider.GetPos() - 1);
+	SetDlgItemInt(IDC_FRAME, m_frameSlider.GetPos());
+}
+
+
+void CFrameAnimEditorDlg::OnBnClickedButton4()
+{
+	m_frameSlider.SetPos(0);
+	SetDlgItemInt(IDC_FRAME, 0);
 }

@@ -27,6 +27,8 @@
 #define IDC_IMG_RESIZE2                 1022
 #define IDC_BUTTON3                     1023
 #define IDC_BUTTON4                     1024
+#define IDC_BUTTON5                     1025
+#define IDC_BUTTON6                     1026
 
 // Next default values for new objects
 // 

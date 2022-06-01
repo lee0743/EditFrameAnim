@@ -28,6 +28,9 @@ protected:
 	HICON m_hIcon;
 	CEdit m_frameRate;
 	CSpinButtonCtrl m_frameRateCtrl;
+	CSliderCtrl m_frameSlider;
+	CEdit m_frame;
+	CListBox m_tgaList;
 	
 	int m_frameRateNumber = DAFULT_FRAME_RATE;
 	int m_imgWidth;
@@ -42,12 +45,14 @@ public:
 	afx_msg void OnDeltaposFrameRateCtrl(NMHDR *pNMHDR, LRESULT *pResult);
 	afx_msg void OnBnClickedImgResize();
 	afx_msg void OnBnClickedImgCancel();
-protected:
-	CSliderCtrl m_frameSlider;
-	CEdit m_frame;
 public:
 	afx_msg void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
 	CStatic m_imgClip;
 protected:
-	CListBox m_tgaList;
+public:
+	afx_msg void OnBnClickedListAdd();
+	afx_msg void OnBnClickedListRemove();
+	afx_msg void OnBnClickedButton6();
+	afx_msg void OnBnClickedButton5();
+	afx_msg void OnBnClickedButton4();
 };
