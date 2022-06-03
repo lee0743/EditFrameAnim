@@ -1,16 +1,14 @@
-﻿
-// FrameAnimEditorDlg.h: 헤더 파일
-//
+﻿#pragma once
 
-#pragma once
-
+#include "TGAImage.h"
 
 // CFrameAnimEditorDlg 대화 상자
-class CFrameAnimEditorDlg : public CDialogEx
+class CFrameAnimEditorDlg final : public CDialogEx
 {
 // 생성입니다.
 public:
 	CFrameAnimEditorDlg(CWnd* pParent = nullptr);	// 표준 생성자입니다.
+	~CFrameAnimEditorDlg();
 
 // 대화 상자 데이터입니다.
 #ifdef AFX_DESIGN_TIME
@@ -30,11 +28,14 @@ protected:
 	CSpinButtonCtrl m_frameRateCtrl;
 	CSliderCtrl m_frameSlider;
 	CEdit m_frame;
-	CListBox m_tgaList;
-	
+	CListBox m_TGAList;
+
 	int m_frameRateNumber = DAFULT_FRAME_RATE;
 	int m_imgWidth;
 	int m_imgHeight;
+	TGAImage** m_ppTGAImages = nullptr;
+	size_t m_TGAImagesLength = 10;
+	size_t m_TGAImagesCount = 0;
 
 	// 생성된 메시지 맵 함수
 	virtual BOOL OnInitDialog();
@@ -55,4 +56,5 @@ public:
 	afx_msg void OnBnClickedButton6();
 	afx_msg void OnBnClickedButton5();
 	afx_msg void OnBnClickedButton4();
+	afx_msg void OnBnClickedAddTgaToClip();
 };

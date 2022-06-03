@@ -13,6 +13,12 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="소스 파일\DDrawLib">
+      <UniqueIdentifier>{add77c4a-8207-4fcf-a79e-ee0d57024a2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\TGALib">
+      <UniqueIdentifier>{7d9956e5-12b0-4119-81d1-2fbd1e4034da}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="FrameAnimEditor.h">
@@ -33,6 +39,15 @@
     <ClInclude Include="pch.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="DDraw.h">
+      <Filter>소스 파일\DDrawLib</Filter>
+    </ClInclude>
+    <ClInclude Include="TGAImage.h">
+      <Filter>소스 파일\TGALib</Filter>
+    </ClInclude>
+    <ClInclude Include="TGAList.h">
+      <Filter>소스 파일\TGALib</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="FrameAnimEditor.cpp">
@@ -43,6 +58,15 @@
     </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="DDraw.cpp">
+      <Filter>소스 파일\DDrawLib</Filter>
+    </ClCompile>
+    <ClCompile Include="TGAImage.cpp">
+      <Filter>소스 파일\TGALib</Filter>
+    </ClCompile>
+    <ClCompile Include="TGAList.cpp">
+      <Filter>소스 파일\TGALib</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

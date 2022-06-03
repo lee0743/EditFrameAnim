@@ -23,6 +23,21 @@ CFrameAnimEditorDlg::CFrameAnimEditorDlg(CWnd* pParent /*=nullptr*/)
 	m_hIcon = AfxGetApp()->LoadIcon(IDR_MAINFRAME);
 }
 
+CFrameAnimEditorDlg::~CFrameAnimEditorDlg()
+{
+	for (size_t i = 0; i < m_TGAImagesLength; ++i)
+	{
+		if (m_ppTGAImages)
+		{
+			delete m_ppTGAImages[i];
+			m_ppTGAImages[i] = nullptr;
+		}
+
+		delete m_ppTGAImages;
+		m_ppTGAImages = nullptr;
+	}
+}
+
 void CFrameAnimEditorDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogEx::DoDataExchange(pDX);
@@ -31,7 +46,7 @@ void CFrameAnimEditorDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_FRAME_SLIDER, m_frameSlider);
 	DDX_Control(pDX, IDC_FRAME, m_frame);
 	DDX_Control(pDX, IDC_IMG_CLIP, m_imgClip);
-	DDX_Control(pDX, IDC_LIST_TGA, m_tgaList);
+	DDX_Control(pDX, IDC_LIST_TGA, m_TGAList);
 }
 
 BEGIN_MESSAGE_MAP(CFrameAnimEditorDlg, CDialogEx)
@@ -46,6 +61,7 @@ BEGIN_MESSAGE_MAP(CFrameAnimEditorDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON6, &CFrameAnimEditorDlg::OnBnClickedButton6)
 	ON_BN_CLICKED(IDC_BUTTON5, &CFrameAnimEditorDlg::OnBnClickedButton5)
 	ON_BN_CLICKED(IDC_BUTTON4, &CFrameAnimEditorDlg::OnBnClickedButton4)
+	ON_BN_CLICKED(IDC_ADD_TGA_TO_CLIP, &CFrameAnimEditorDlg::OnBnClickedAddTgaToClip)
 END_MESSAGE_MAP()
 
 
@@ -73,6 +89,9 @@ BOOL CFrameAnimEditorDlg::OnInitDialog()
 	SetDlgItemInt(IDC_FRAME, pos);
 
 	CWnd* spinCtrl = GetDlgItem(IDC_FRAME_RATE_CTRL);
+
+	m_ppTGAImages = new TGAImage*[m_TGAImagesLength];
+	memset(m_ppTGAImages, (int)nullptr, sizeof(TGAImage*) * m_TGAImagesLength);
 
 	return TRUE;  // 포커스를 컨트롤에 설정하지 않으면 TRUE를 반환합니다.
 }
@@ -202,14 +221,16 @@ void CFrameAnimEditorDlg::OnBnClickedListAdd()
 	CString pathName = dlg.GetPathName();
 	wchar_t* filePath = pathName.GetBuffer();
 
-	m_tgaList.AddString(filePath);
+	m_TGAList.AddString(filePath);
+	m_ppTGAImages[m_TGAImagesCount] = new TGAImage();
+	m_ppTGAImages[m_TGAImagesCount]->Load24BitsTGAImage(filePath);
 }
 
 
 void CFrameAnimEditorDlg::OnBnClickedListRemove()
 {
-	int index = m_tgaList.GetCurSel();
-	m_tgaList.DeleteString(index);
+	int index = m_TGAList.GetCurSel();
+	m_TGAList.DeleteString(index);
 }
 
 
@@ -231,4 +252,10 @@ void CFrameAnimEditorDlg::OnBnClickedButton4()
 {
 	m_frameSlider.SetPos(0);
 	SetDlgItemInt(IDC_FRAME, 0);
+}
+
+
+void CFrameAnimEditorDlg::OnBnClickedAddTgaToClip()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
 }
