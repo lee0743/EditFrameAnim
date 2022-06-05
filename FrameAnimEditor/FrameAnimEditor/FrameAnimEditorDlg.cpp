@@ -25,17 +25,17 @@ CFrameAnimEditorDlg::CFrameAnimEditorDlg(CWnd* pParent /*=nullptr*/)
 
 CFrameAnimEditorDlg::~CFrameAnimEditorDlg()
 {
-	for (size_t i = 0; i < m_TGAImagesLength; ++i)
+	for (size_t i = 0; i < MAX_TGA_FILE_COUNT; ++i)
 	{
-		if (m_ppTGAImages)
+		if (m_TGA_Files[i])
 		{
-			delete m_ppTGAImages[i];
-			m_ppTGAImages[i] = nullptr;
+			delete m_TGA_Files[i];
+			m_TGA_Files[i] = nullptr;
 		}
-
-		delete m_ppTGAImages;
-		m_ppTGAImages = nullptr;
 	}
+
+	delete m_ddraw;
+	m_ddraw = nullptr;
 }
 
 void CFrameAnimEditorDlg::DoDataExchange(CDataExchange* pDX)
@@ -46,7 +46,7 @@ void CFrameAnimEditorDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_FRAME_SLIDER, m_frameSlider);
 	DDX_Control(pDX, IDC_FRAME, m_frame);
 	DDX_Control(pDX, IDC_IMG_CLIP, m_imgClip);
-	DDX_Control(pDX, IDC_LIST_TGA, m_TGAList);
+	DDX_Control(pDX, IDC_LIST_TGA, m_TGA_FilePaths);
 }
 
 BEGIN_MESSAGE_MAP(CFrameAnimEditorDlg, CDialogEx)
@@ -62,6 +62,7 @@ BEGIN_MESSAGE_MAP(CFrameAnimEditorDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON5, &CFrameAnimEditorDlg::OnBnClickedButton5)
 	ON_BN_CLICKED(IDC_BUTTON4, &CFrameAnimEditorDlg::OnBnClickedButton4)
 	ON_BN_CLICKED(IDC_ADD_TGA_TO_CLIP, &CFrameAnimEditorDlg::OnBnClickedAddTgaToClip)
+	ON_MESSAGE(WM_KICKIDLE, OnKickIdle)
 END_MESSAGE_MAP()
 
 
@@ -89,9 +90,9 @@ BOOL CFrameAnimEditorDlg::OnInitDialog()
 	SetDlgItemInt(IDC_FRAME, pos);
 
 	CWnd* spinCtrl = GetDlgItem(IDC_FRAME_RATE_CTRL);
-
-	m_ppTGAImages = new TGAImage*[m_TGAImagesLength];
-	memset(m_ppTGAImages, (int)nullptr, sizeof(TGAImage*) * m_TGAImagesLength);
+	
+	m_ddraw = new DDraw;
+	m_ddraw->Initialize(m_imgClip.m_hWnd);
 
 	return TRUE;  // 포커스를 컨트롤에 설정하지 않으면 TRUE를 반환합니다.
 }
@@ -171,19 +172,8 @@ void CFrameAnimEditorDlg::OnBnClickedImgResize()
 	width = min(width, 400);
 	height = min(height, 256);
 
-	m_imgWidth = width;
-	m_imgHeight = height;
-
 	SetDlgItemInt(IDC_IMG_WIDTH, width);
 	SetDlgItemInt(IDC_IMG_HEIGHT, height);
-
-	RECT rect;
-
-	m_imgClip.GetWindowRect(&rect);
-	::ScreenToClient(m_hWnd, (POINT*)(&rect.left));
-	::ScreenToClient(m_hWnd, (POINT*)(&rect.right));
-
-	m_imgClip.SetWindowPos(nullptr, rect.left, rect.top, m_imgWidth, m_imgHeight, 0);
 }
 
 
@@ -191,6 +181,36 @@ void CFrameAnimEditorDlg::OnBnClickedImgCancel()
 {
 	SetDlgItemInt(IDC_IMG_WIDTH, 0);
 	SetDlgItemInt(IDC_IMG_HEIGHT, 0);
+}
+
+LRESULT CFrameAnimEditorDlg::OnKickIdle(WPARAM wParam, LPARAM lParam)
+{
+	if (m_RenderingTGACount == 0)
+	{
+		return (LRESULT)1;
+	}
+
+	RECT rect = { 0, };
+	CWnd* renderScreen = GetDlgItem(IDC_IMG_CLIP);
+	renderScreen->GetWindowRect(&rect);
+
+	::ClientToScreen(renderScreen->m_hWnd, (POINT*)&rect.left);
+	::ClientToScreen(renderScreen->m_hWnd, (POINT*)&rect.right);
+	
+	if (m_ddraw->LockBackBuffer() == false)
+	{
+		__debugbreak();
+	}
+
+	for (size_t i = 0; i < m_RenderingTGACount; ++i)
+	{
+		m_ddraw->DrawBitmap(0, 0, m_RenderingTGAList[i]->GetWidth(), m_RenderingTGAList[i]->GetHeight(), m_RenderingTGAList[i]->GetImage());
+	}
+
+	m_ddraw->UnlockBackBuffer();
+	m_ddraw->Blt();
+
+	return (LRESULT)1;
 }
 
 
@@ -209,6 +229,12 @@ void CFrameAnimEditorDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScroll
 
 void CFrameAnimEditorDlg::OnBnClickedListAdd()
 {
+	if (m_TGA_FileCount >= MAX_TGA_FILE_COUNT)
+	{
+		MessageBox(L"더 이상 TGA파일을 추가할 수 없습니다");
+		return;
+	}
+
 	static TCHAR BASED_CODE szFilter[] = _T("TGA 파일|*.tga|모든파일(*.*)|*.*||");
 
 	CFileDialog dlg(TRUE, _T("*.tga"), _T("TGA Image"), OFN_HIDEREADONLY, szFilter);
@@ -221,16 +247,18 @@ void CFrameAnimEditorDlg::OnBnClickedListAdd()
 	CString pathName = dlg.GetPathName();
 	wchar_t* filePath = pathName.GetBuffer();
 
-	m_TGAList.AddString(filePath);
-	m_ppTGAImages[m_TGAImagesCount] = new TGAImage();
-	m_ppTGAImages[m_TGAImagesCount]->Load24BitsTGAImage(filePath);
+	int index = m_TGA_FilePaths.AddString(filePath);
+	m_TGA_Files[index] = new TGAImage;
+	m_TGA_Files[index]->Load24BitsTGAImage(filePath);
 }
 
 
 void CFrameAnimEditorDlg::OnBnClickedListRemove()
 {
-	int index = m_TGAList.GetCurSel();
-	m_TGAList.DeleteString(index);
+	int index = m_TGA_FilePaths.GetCurSel();
+	m_TGA_FilePaths.DeleteString(index);
+	delete m_TGA_Files[index];
+	m_TGA_Files[index] = nullptr;
 }
 
 
@@ -257,5 +285,11 @@ void CFrameAnimEditorDlg::OnBnClickedButton4()
 
 void CFrameAnimEditorDlg::OnBnClickedAddTgaToClip()
 {
-	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
+	int index = m_TGA_FilePaths.GetCurSel();
+	if (index == LB_ERR)
+	{
+		return;
+	}
+
+	m_RenderingTGAList[m_RenderingTGACount++] = m_TGA_Files[index];
 }

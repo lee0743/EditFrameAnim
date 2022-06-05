@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "DDraw.h"
 #include "TGAImage.h"
 
 // CFrameAnimEditorDlg 대화 상자
@@ -28,14 +29,18 @@ protected:
 	CSpinButtonCtrl m_frameRateCtrl;
 	CSliderCtrl m_frameSlider;
 	CEdit m_frame;
-	CListBox m_TGAList;
+
+	const static size_t MAX_TGA_FILE_COUNT = 120;
+	size_t m_TGA_FileCount = 0;
+	TGAImage* m_TGA_Files[MAX_TGA_FILE_COUNT] = { 0, };
+	CListBox m_TGA_FilePaths;
+
+	size_t m_RenderingTGACount = 0;
+	TGAImage* m_RenderingTGAList[MAX_TGA_FILE_COUNT] = { 0, };
 
 	int m_frameRateNumber = DAFULT_FRAME_RATE;
-	int m_imgWidth;
-	int m_imgHeight;
-	TGAImage** m_ppTGAImages = nullptr;
-	size_t m_TGAImagesLength = 10;
-	size_t m_TGAImagesCount = 0;
+
+	DDraw* m_ddraw = nullptr;
 
 	// 생성된 메시지 맵 함수
 	virtual BOOL OnInitDialog();
@@ -46,6 +51,8 @@ public:
 	afx_msg void OnDeltaposFrameRateCtrl(NMHDR *pNMHDR, LRESULT *pResult);
 	afx_msg void OnBnClickedImgResize();
 	afx_msg void OnBnClickedImgCancel();
+
+	afx_msg LRESULT OnKickIdle(WPARAM wParam, LPARAM lParam);
 public:
 	afx_msg void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
 	CStatic m_imgClip;

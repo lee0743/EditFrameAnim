@@ -29,6 +29,7 @@
 #define IDC_BUTTON4                     1024
 #define IDC_BUTTON5                     1025
 #define IDC_BUTTON6                     1026
+#define IDC_CUSTOM1                     1027
 
 // Next default values for new objects
 // 
@@ -36,7 +37,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        130
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1024
+#define _APS_NEXT_CONTROL_VALUE         1028
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

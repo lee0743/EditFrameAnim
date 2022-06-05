@@ -45,9 +45,6 @@
     <ClInclude Include="TGAImage.h">
       <Filter>소스 파일\TGALib</Filter>
     </ClInclude>
-    <ClInclude Include="TGAList.h">
-      <Filter>소스 파일\TGALib</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="FrameAnimEditor.cpp">
@@ -63,9 +60,6 @@
       <Filter>소스 파일\DDrawLib</Filter>
     </ClCompile>
     <ClCompile Include="TGAImage.cpp">
-      <Filter>소스 파일\TGALib</Filter>
-    </ClCompile>
-    <ClCompile Include="TGAList.cpp">
       <Filter>소스 파일\TGALib</Filter>
     </ClCompile>
   </ItemGroup>
